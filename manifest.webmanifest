@@ -1,0 +1,10 @@
+{
+  "name": "Stageheroes – Konzerttagebuch",
+  "short_name": "Stageheroes",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#100e19",
+  "theme_color": "#171326",
+  "description": "Dein persönliches Konzerttagebuch",
+  "icons": []
+}

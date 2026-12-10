@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171326">
+<meta name="description" content="Stageheroes – dein persönliches Konzerttagebuch">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Stageheroes – Konzerttagebuch</title>
+<style>
+:root{--bg:#100e19;--panel:#1b1828;--panel2:#242036;--text:#f7f4ff;--muted:#aaa3bb;--pink:#f15bb5;--violet:#a78bfa;--line:#39334b;--green:#73daca}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#171326 0,#100e19 360px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 18px;max-width:980px;margin:auto} .brand{font-weight:950;letter-spacing:.11em;font-size:clamp(25px,6vw,36px)}.brand span{color:var(--pink)}.tag{color:var(--muted);margin-top:4px}
+main{max-width:980px;margin:auto;padding:0 16px 110px}.hero{background:linear-gradient(120deg,#32214b,#211a36 60%,#3a1c42);border:1px solid #554067;border-radius:22px;padding:20px;margin-bottom:18px}.hero h1{font-size:25px;margin:0 0 6px}.hero p{margin:0;color:#d4cadd}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;position:sticky;top:0;background:#100e19ee;z-index:3}
+nav button,.btn{border:0;border-radius:13px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:700;white-space:nowrap}nav button.active,.primary{background:linear-gradient(110deg,#b04fbd,#ed4fa7);color:white}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.panel h2{margin:0 0 14px;font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:14px}.stat strong{font-size:26px;display:block}.stat span{color:var(--muted);font-size:13px}
+label{display:block;color:#d9d3e4;font-size:13px;font-weight:650;margin:12px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #49425b;border-radius:11px;background:#12101b;color:var(--text);font:inherit}input[type=file]{padding:9px}textarea{min-height:75px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{cursor:pointer}.secondary{background:#393249}.danger{background:#632b42}.muted{color:var(--muted)}.stars{display:flex;gap:5px}.star{font-size:27px;color:#625b70;cursor:pointer;background:none;border:0;padding:0}.star.on{color:#ffc857}
+.entry{display:grid;grid-template-columns:68px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.thumb{width:68px;height:68px;border-radius:12px;object-fit:cover;background:#302a3d}.entry h3{margin:0 0 3px;font-size:16px}.entry p{margin:2px 0;color:var(--muted);font-size:13px}.entry .rating{color:#ffc857;white-space:nowrap}.entry button{padding:7px 9px;font-size:12px}
+.ticket{max-width:100%;max-height:230px;display:block;border-radius:12px;margin-top:10px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.hidden{display:none!important}.barrow{margin:12px 0}.barlabel{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}.bar{height:9px;border-radius:9px;background:#383247;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));border-radius:9px}
+small.note{color:var(--muted);display:block;line-height:1.45;margin-top:10px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.entry{grid-template-columns:76px 1fr auto}.thumb{width:76px;height:76px}}
+</style>
+</head>
+<body>
+<header><div class="brand">STAGE<span>HEROES</span></div><div class="tag">Every concert tells a story.</div></header>
+<main>
+<section class="hero"><h1>Deine Konzertgeschichte.</h1><p>Halte jede Band, jeden Abend und jede Erinnerung fest.</p></section>
+<nav>
+<button class="active" data-tab="home">Übersicht</button><button data-tab="add">+ Konzert</button><button data-tab="archive">Archiv & Suche</button><button data-tab="stats">Statistik</button>
+</nav>
+<section id="home" class="view">
+<div class="stats" id="quickStats"></div>
+<div class="panel"><h2>Zuletzt erlebt</h2><div id="recent"></div></div>
+</section>
+<section id="add" class="view hidden">
+<div class="panel"><h2 id="formTitle">Konzert eintragen</h2>
+<form id="concertForm">
+<input type="hidden" id="editId">
+<label for="band">Band / Künstler *</label><input id="band" required maxlength="100" placeholder="z. B. Foo Fighters">
+<div class="grid2"><div><label for="date">Datum *</label><input id="date" type="date" required></div><div><label for="festival">Festival (optional)</label><input id="festival" placeholder="z. B. Rock am Ring"></div></div>
+<div class="grid2"><div><label for="venue">Location / Veranstaltungsort</label><input id="venue" placeholder="Halle, Club, Open Air"></div><div><label for="city">Stadt</label><input id="city" placeholder="z. B. Köln"></div></div>
+<div class="grid2"><div><label for="price">Ticketpreis (€)</label><input id="price" type="number" min="0" step="0.01" placeholder="z. B. 69.90"></div><div><label for="withWho">Mit wem warst du dort?</label><input id="withWho" placeholder="Namen oder Gruppe"></div></div>
+<label>Deine Bewertung</label><div class="stars" id="starPicker" aria-label="Bewertung von eins bis fünf"></div>
+<label for="notes">Erinnerungen / Notizen</label><textarea id="notes" placeholder="Support, Lieblingssong, besondere Momente …"></textarea>
+<label for="ticket">Ticket-Foto (Kamera oder Galerie)</label><input id="ticket" type="file" accept="image/*" capture="environment">
+<div id="ticketPreview"></div><small class="note">Deine Einträge und Ticketfotos bleiben zunächst auf diesem Gerät gespeichert.</small>
+<div class="actions"><button class="btn primary" type="submit">Konzert speichern</button><button class="btn secondary" type="button" id="resetForm">Zurücksetzen</button></div>
+</form></div>
+</section>
+<section id="archive" class="view hidden">
+<div class="panel"><h2>Dein Konzertarchiv</h2><input id="search" placeholder="Suche: Band, Ort, Datum, Festival, Begleitung, Notiz …"><div class="grid2"><div><label for="sort">Sortierung</label><select id="sort"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="band">Band A–Z</option><option value="price">Preis aufsteigend</option></select></div><div><label for="minStars">Mindestbewertung</label><select id="minStars"><option value="0">Alle Bewertungen</option><option value="1">Ab 1 Stern</option><option value="2">Ab 2 Sternen</option><option value="3">Ab 3 Sternen</option><option value="4">Ab 4 Sternen</option><option value="5">Nur 5 Sterne</option></select></div></div></div>
+<div class="panel"><div id="archiveList"></div></div>
+</section>
+<section id="stats" class="view hidden">
+<div class="panel"><h2>Deine Konzert-Statistik</h2><div class="stats" id="allStats"></div></div>
+<div class="panel"><h2>Meistgesehene Bands</h2><div id="topBands"></div></div>
+<div class="panel"><h2>Häufigste Locations</h2><div id="topVenues"></div></div>
+<div class="panel"><h2>Deine Konzertjahre</h2><div id="byYear"></div></div>
+</section>
+</main>
+<script>
+const DB='stageheroes-db', STORE='concerts'; let db, rating=0, ticketData=null, currentTicket=null;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(x){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(x);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function del(id){return new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return n==null||n===''?'–':Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function setRating(n){rating=n;[...$('starPicker').children].forEach((b,i)=>b.classList.toggle('on',i<n))}
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.className='star';b.textContent='★';b.onclick=()=>setRating(i);$('starPicker').append(b)}
+$('date').value=new Date().toISOString().slice(0,10);
+$('ticket').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){alert('Das Foto ist größer als 8 MB. Bitte wähle ein kleineres Bild.');e.target.value='';return}ticketData=await f.arrayBuffer();$('ticketPreview').innerHTML='<p class="muted">Ticketfoto ausgewählt: '+esc(f.name)+'</p>';const url=URL.createObjectURL(f);$('ticketPreview').innerHTML+='<img class="ticket" src="'+url+'">';};
+$('resetForm').onclick=resetForm;
+function resetForm(){ $('concertForm').reset();$('editId').value='';$('formTitle').textContent='Konzert eintragen';$('date').value=new Date().toISOString().slice(0,10);rating=0;setRating(0);ticketData=null;currentTicket=null;$('ticketPreview').innerHTML='';}
+$('concertForm').onsubmit=async e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID();const old=(await all()).find(x=>x.id===id);const x={id,band:$('band').value.trim(),date:$('date').value,festival:$('festival').value.trim(),venue:$('venue').value.trim(),city:$('city').value.trim(),price:$('price').value,withWho:$('withWho').value.trim(),rating,notes:$('notes').value.trim(),ticket:ticketData!==null?ticketData:(currentTicket??old?.ticket??null)};await put(x);resetForm();showTab('archive')};
+function imgFor(x){return x.ticket?URL.createObjectURL(new Blob([x.ticket])):''}
+function entryHTML(x){const src=imgFor(x);return `<div class="entry"><div>${src?`<img class="thumb" src="${src}">`:'<div class="thumb" style="display:grid;place-items:center;font-size:25px">🎸</div>'}</div><div><h3>${esc(x.band)}</h3><p>${esc(x.date||'')} · ${esc([x.venue,x.city].filter(Boolean).join(', ')||'Ort offen')}</p><p>${esc(x.festival||'')}${x.withWho?' · Mit '+esc(x.withWho):''}</p><p class="rating">${stars(x.rating||0)} <span class="muted">${money(x.price)}</span></p></div><div><button class="btn secondary" onclick="editConcert('${x.id}')">Bearbeiten</button><button class="btn danger" onclick="deleteConcert('${x.id}')">Löschen</button></div></div>`}
+async function editConcert(id){const x=(await all()).find(x=>x.id===id);if(!x)return;showTab('add');$('editId').value=x.id;$('formTitle').textContent='Konzert bearbeiten';for(const k of ['band','date','festival','venue','city','price','withWho','notes'])$(k).value=x[k]||'';rating=x.rating||0;setRating(rating);ticketData=null;currentTicket=x.ticket;$('ticketPreview').innerHTML=x.ticket?'<p class="muted">Vorhandenes Ticketfoto bleibt gespeichert, sofern kein neues Foto gewählt wird.</p>':''}
+async function deleteConcert(id){if(confirm('Dieses Konzert wirklich löschen?')){await del(id);render()}}
+window.editConcert=editConcert;window.deleteConcert=deleteConcert;
+$('search').oninput=render;$('sort').onchange=render;$('minStars').onchange=render;
+async function render(){if(!db)return;const xs=await all();xs.sort((a,b)=>(b.date||'').localeCompare(a.date||''));const bands=new Set(xs.map(x=>x.band.toLowerCase()));const venues=new Set(xs.map(x=>[x.venue,x.city].filter(Boolean).join(', ')).filter(Boolean));const spend=xs.reduce((s,x)=>s+Number(x.price||0),0);
+$('quickStats').innerHTML=stat(xs.length,'Konzerte')+stat(bands.size,'Bands')+stat(venues.size,'Locations')+stat(money(spend),'Ticket-Ausgaben');
+$('allStats').innerHTML=stat(xs.length,'Konzerte insgesamt')+stat(bands.size,'Verschiedene Bands')+stat(venues.size,'Locations')+stat(money(spend),'Ausgegeben')+stat(xs.length?(xs.reduce((s,x)=>s+(x.rating||0),0)/xs.length).toFixed(1)+' / 5':'–','Ø Bewertung')+stat(xs.filter(x=>x.ticket).length,'Tickets gespeichert');
+$('recent').innerHTML=xs.length?xs.slice(0,4).map(entryHTML).join(''):'<div class="empty">Noch keine Konzerte eingetragen. Dein erstes Erlebnis wartet! 🎤</div>';
+let filtered=xs.filter(x=>[x.band,x.date,x.festival,x.venue,x.city,x.withWho,x.notes].join(' ').toLowerCase().includes($('search').value.toLowerCase())&&(x.rating||0)>=Number($('minStars').value));
+const sort=$('sort').value;if(sort==='old')filtered.sort((a,b)=>(a.date||'').localeCompare(b.date||''));if(sort==='band')filtered.sort((a,b)=>a.band.localeCompare(b.band));if(sort==='price')filtered.sort((a,b)=>Number(a.price||0)-Number(b.price||0));
+$('archiveList').innerHTML=filtered.length?filtered.map(entryHTML).join(''):'<div class="empty">Keine passenden Konzerte gefunden.</div>';
+function ranking(key){const m={};xs.forEach(x=>{const k=key(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8)}
+function bars(rows){if(!rows.length)return '<p class="muted">Noch keine Daten vorhanden.</p>';const max=rows[0][1];return rows.map(([name,n])=>`<div class="barrow"><div class="barlabel"><span>${esc(name)}</span><b>${n}×</b></div><div class="bar"><i style="width:${n/max*100}%"></i></div></div>`).join('')}
+$('topBands').innerHTML=bars(ranking(x=>x.band));$('topVenues').innerHTML=bars(ranking(x=>[x.venue,x.city].filter(Boolean).join(', ')));
+const years={};xs.forEach(x=>{if(x.date)years[x.date.slice(0,4)]=(years[x.date.slice(0,4)]||0)+1});$('byYear').innerHTML=bars(Object.entries(years).sort((a,b)=>b[0].localeCompare(a[0])));
+}
+function stat(v,l){return `<div class="stat"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`}
+$('search').value='';
+(async()=>{await openDB();await render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script>
+</body></html>
